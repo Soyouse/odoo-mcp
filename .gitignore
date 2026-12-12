@@ -9,3 +9,4 @@ credentials.json
 token.json
 *.png
 hooks/state/
+/release/
