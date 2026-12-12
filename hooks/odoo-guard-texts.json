@@ -1,5 +1,0 @@
-{
-  "_": "Refusal texts of the Rust odoo hooks (rs/), generated from the Node hooks odoo-provenance and odoo-devis-paiement (their oracle). Placeholders: {op} {ids} {model} {field}.",
-  "provenance_refusal": "🛑 PROVENANCE — {op} sur record_id {ids} REFUSÉ.\nCet ID n'a jamais été retourné par une lecture (search_records/get_record) dans CETTE session. Risque d'hallucination d'ID (mutation du mauvais record).\n→ D'ABORD : get_record/search_records pour LIRE l'ID réel, PUIS re-tente la mutation.\n(Un ID venant de la mémoire ou d'une autre session n'est PAS un fait live.)",
-  "payment_refusal": "🛑 DEVIS SANS PAIEMENT ODOO — {model}.{field} = false REFUSÉ.\nRègle de l'opérateur : le client signe ET paie le devis dans Odoo (portail, paiement en ligne natif). Jamais de lien Stripe séparé à côté d'un devis.\n→ Laisse {field} à true. Honoraire conditionnel : carte enregistrée par Odoo (provider Stripe, tokenisation). Acompte : prepayment_percent."
-}

@@ -15,3 +15,26 @@ GITLEAKS_CFG="${USERPROFILE:-$HOME}/.claude/secrets/gitleaks-custom.toml"
 if command -v gitleaks >/dev/null 2>&1 && [ -f "$GITLEAKS_CFG" ]; then
   gitleaks git --staged --config "$GITLEAKS_CFG" .
 fi
+
+# Personal-data gate (`assay gates`, the shared gate tool of the maintainer), same contract as gitleaks above but on EVERY tracked
+# file: no real e-mail, fleet IP, phone, IBAN, account name, nor any word of the two lists kept outside the
+# repository: PERSONAL_DATA_GUARD_TERMS_FILE (private list) and MCP_SWITCHBOARD_FUITES (default
+# ~/.config/mcp-switchboard/fuites.txt: the words that must never tie this account to the maintainer's other
+# identities). FAIL-CLOSED on the maintainer's machine (the private list set); a contributor without it passes.
+# The private source repository (origin `*-private`) keeps client notes under docs/, which the export never
+# publishes: it is judged where it becomes public, in the mirror. A kept match goes in `.assay-gates`, typed.
+case "$(git remote get-url origin 2>/dev/null)" in
+  *-private|*-private.git) echo "pre-commit: private source repository, the personal-data gate judges the public mirror" ;;
+  *)
+    if [ -z "${PERSONAL_DATA_GUARD_TERMS_FILE:-}" ]; then
+      echo "pre-commit: no private list on this machine, personal-data gate skipped"
+    else
+      command -v assay >/dev/null 2>&1 || { echo "pre-commit: REFUSED: assay is missing, the personal-data gate cannot run" >&2; exit 1; }
+      separation=${MCP_SWITCHBOARD_FUITES:-$HOME/.config/mcp-switchboard/fuites.txt}
+      # assay may be a Windows program: it reads a Windows path (Git Bash converts arguments, not this variable).
+      command -v cygpath >/dev/null 2>&1 && separation=$(cygpath -w "$separation")
+      [ -s "$separation" ] || { echo "pre-commit: REFUSED: the separation list is missing ($separation)" >&2; exit 1; }
+      assay gates --only email,fleet-ip,phone,iban,identity,private-word || exit 1
+      PERSONAL_DATA_GUARD_TERMS_FILE=$separation assay gates --only private-word || exit 1
+    fi ;;
+esac
